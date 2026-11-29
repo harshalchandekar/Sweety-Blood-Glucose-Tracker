@@ -6,6 +6,9 @@ const app = express();
 app.use(express.json());
 
 app.use('/api/auth', authRoutes);
+app.use('/api/readings', require('./src/routes/readings'));
+app.use('/api/reports', require('./src/routes/reports'));
+app.use('/api/readings', require('./src/routes/readings'));
 
 app.use((err, req, res, next) => {
   console.error(err.stack);
