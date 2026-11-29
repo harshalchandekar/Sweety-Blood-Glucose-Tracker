@@ -26,24 +26,27 @@ async function seed() {
     const prevMonth = currentMonth === 1 ? 12 : currentMonth - 1;
     const prevYear = currentMonth === 1 ? currentYear - 1 : currentYear;
 
-    // Helper to generate dates
-    const generateDates = (year, month) => {
-      const dates = [];
-      const lastDay = new Date(Date.UTC(year, month, 0)).getUTCDate();
-      for (let day = 1; day <= lastDay; day++) {
-        dates.push(new Date(Date.UTC(year, month - 1, day)).toISOString().split('T')[0]);
-      }
-      return dates;
-    };
-    const currentMonthDates = generateDates(currentYear, currentMonth);
-    const prevMonthDates = generateDates(prevYear, prevMonth);
-
-    // Insert readings for both months
+    // Pick 3 days from current month, 3 days from previous month = 6 days × 4 slots = 12 readings
     const slots = ['Morning', 'After breakfast', 'After lunch', 'After dinner'];
-    const allDates = [...currentMonthDates, ...prevMonthDates];
+    const currentMonthDays = [5, 15, 25];
+    const prevMonthDays = [10, 20, 28];
 
-    for (const date of allDates) {
-      // For each date, insert readings for all 4 slots
+    const formatDate = (year, month, day) => new Date(Date.UTC(year, month - 1, day)).toISOString().split('T')[0];
+
+    for (const day of currentMonthDays) {
+      const date = formatDate(currentYear, currentMonth, day);
+      for (const slot of slots) {
+        const value = 100 + Math.floor(Math.random() * 201); // 100-300 range
+        await client.query(
+          `INSERT INTO readings (user_id, reading_date, time_slot, value)
+           VALUES ($1, $2, $3, $4)`,
+          [userId, date, slot, value]
+        );
+      }
+    }
+
+    for (const day of prevMonthDays) {
+      const date = formatDate(prevYear, prevMonth, day);
       for (const slot of slots) {
         const value = 100 + Math.floor(Math.random() * 201); // 100-300 range
         await client.query(

@@ -8,6 +8,7 @@
   },
   "scripts": {
     "migrate": "node src/db/migrate.js",
+    "seed": "node src/db/seed.js",
     "start": "node index.js",
     "dev": "node index.js",
     "test": "jest"
