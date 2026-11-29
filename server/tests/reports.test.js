@@ -2,36 +2,48 @@
 
 const request = require('supertest');
 const app = require('../index');
-const { pool } = require('../config/db');
+const pool = require('../src/config/db');
+
+const TEST_EMAIL = `testrep+${Date.now()}@example.com`;
+const TEST_PASSWORD = 'password123';
 
 describe('Reports API', () => {
   let token;
   let userId;
 
   beforeAll(async () => {
+    await request(app).post('/api/auth/register').send({
+      name: 'Test User',
+      email: TEST_EMAIL,
+      password: TEST_PASSWORD,
+    });
     const res = await request(app).post('/api/auth/login').send({
-      email: 'demo@example.com',
-      password: 'password123',
+      email: TEST_EMAIL,
+      password: TEST_PASSWORD,
     });
     token = res.body.token;
-    userId = res.body.user?.id || (await pool.query('SELECT id FROM users WHERE email = $1', ['demo@example.com'])).rows[0].id;
+    const meRes = await request(app)
+      .get('/api/auth/me')
+      .set('Authorization', `Bearer ${token}`);
+    userId = meRes.body.id;
   });
 
   afterAll(async () => {
     await pool.query('DELETE FROM readings WHERE user_id = $1', [userId]);
+    await pool.query('DELETE FROM users WHERE id = $1', [userId]);
     await pool.end();
   });
-
   describe('GET /api/reports/daily', () => {
     test('returns daily report with aggregates', async () => {
-      const today = new Date().toISOString().split('T')[0];
-      // Seed multiple readings for today
+      const today = '2026-11-17';
       const values = [50, 100, 200, 300];
-      for (const val of values) {
-        await request(app)
+      const slots = ['Morning', 'After breakfast', 'After lunch', 'After dinner'];
+      for (let i = 0; i < values.length; i++) {
+        const res = await request(app)
           .post('/api/readings')
           .set('Authorization', `Bearer ${token}`)
-          .send({ reading_date: today, time_slot: 'Morning', value: val });
+          .send({ reading_date: today, time_slot: slots[i], value: values[i] });
+        expect(res.status).toBe(201);
       }
       const res = await request(app)
         .get('/api/reports/daily')
@@ -46,13 +58,11 @@ describe('Reports API', () => {
     });
 
     test('handles empty day', async () => {
-      const yesterday = new Date();
-      yesterday.setDate(yesterday.getDate() - 1);
-      const dateStr = yesterday.toISOString().split('T')[0];
+      const yesterday = '2026-11-16';
       const res = await request(app)
         .get('/api/reports/daily')
         .set('Authorization', `Bearer ${token}`)
-        .query({ date: dateStr });
+        .query({ date: yesterday });
       expect(res.status).toBe(200);
       expect(res.body.average).toBe(0);
       expect(res.body.count).toBe(0);
@@ -62,17 +72,8 @@ describe('Reports API', () => {
 
   describe('GET /api/reports/mtd', () => {
     test('returns month-to-date report', async () => {
-      const today = new Date().toISOString().split('T')[0];
-      // Create readings across the month
-      const dates = [];
-      for (let i = 0; i < 5; i++) {
-        const d = new Date(today);
-        d.setDate(today.getDate() - i);
-        if (d < new Date(today.slice(0, 10) + 'T00:00:00.000Z')) {
-          dates.push(d.toISOString().split('T')[0]);
-        }
-      }
-      // Ensure we have readings from 1st to today
+      const today = '2026-10-28';
+      const dates = ['2026-10-20', '2026-10-22', '2026-10-24', '2026-10-26', '2026-10-28'];
       for (const date of dates) {
         await request(app)
           .post('/api/readings')
@@ -96,14 +97,12 @@ describe('Reports API', () => {
       const month = now.getUTCMonth() + 1; // 1-12
       const prevMonth = month === 1 ? 12 : month - 1;
       const prevYear = month === 1 ? year - 1 : year;
-      // Create readings in previous month
       const start = new Date(Date.UTC(prevYear, prevMonth - 1, 1));
       const end = new Date(Date.UTC(prevYear, prevMonth, 0));
       const dates = [];
       for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
         dates.push(d.toISOString().split('T')[0]);
       }
-      // Insert 3 readings per date across slots
       const slots = ['Morning', 'After breakfast', 'After lunch'];
       for (const date of dates) {
         for (const slot of slots) {

@@ -50,11 +50,11 @@ const getDailyReport = async (req, res) => {
 
     const { average, highest, lowest, count, values } = result.rows[0];
     res.json({
-      average,
-      highest,
-      lowest,
-      count,
-      values,
+      average: parseFloat(average),
+      highest: parseFloat(highest),
+      lowest: parseFloat(lowest),
+      count: parseInt(count, 10),
+      values: (values || []).map(Number),
     });
   } catch (err) {
     console.error(err);
@@ -111,11 +111,11 @@ const getMTDReport = async (req, res) => {
 
     const { average, highest, lowest, count, values } = result.rows[0];
     res.json({
-      average,
-      highest,
-      lowest,
-      count,
-      values,
+      average: parseFloat(average),
+      highest: parseFloat(highest),
+      lowest: parseFloat(lowest),
+      count: parseInt(count, 10),
+      values: (values || []).map(Number),
     });
   } catch (err) {
     console.error(err);
@@ -169,11 +169,11 @@ const getMonthlyReport = async (req, res) => {
 
     const { average, highest, lowest, count, values } = result.rows[0];
     res.json({
-      average,
-      highest,
-      lowest,
-      count,
-      values,
+      average: parseFloat(average),
+      highest: parseFloat(highest),
+      lowest: parseFloat(lowest),
+      count: parseInt(count, 10),
+      values: (values || []).map(Number),
     });
   } catch (err) {
     console.error(err);

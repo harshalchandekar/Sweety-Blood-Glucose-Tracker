@@ -1,5 +1,14 @@
 'use strict';
 
+require('dotenv').config();
+
+// Demo data only. Running this against a production DB would create the
+// publicly-known demo@example.com / password123 account.
+if (process.env.NODE_ENV === 'production') {
+  console.error('Refusing to run seed in production. Use SEED_FORCE=1 only if you really mean it.');
+  if (process.env.SEED_FORCE !== '1') process.exit(1);
+}
+
 const pool = require('../config/db');
 const bcrypt = require('bcrypt');
 
