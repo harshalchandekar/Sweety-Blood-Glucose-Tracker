@@ -1,6 +1,6 @@
 'use strict';
 
-const { pool } = require('../config/db');
+const pool = require('../config/db');
 const bcrypt = require('bcrypt');
 
 async function seed() {
@@ -12,9 +12,9 @@ async function seed() {
     const saltRounds = parseInt(process.env.BCRYPT_SALT_ROUNDS, 10) || 10;
     const passwordHash = await bcrypt.hash('password123', saltRounds);
     const userResult = await client.query(
-      'INSERT INTO users (name, email, password_hash, created_at)
+      `INSERT INTO users (name, email, password_hash, created_at)
        VALUES ($1, $2, $3, now())
-       RETURNING id',
+       RETURNING id`,
       ['Demo User', 'demo@example.com', passwordHash]
     );
     const userId = userResult.rows[0].id;
@@ -47,8 +47,8 @@ async function seed() {
       for (const slot of slots) {
         const value = 100 + Math.floor(Math.random() * 201); // 100-300 range
         await client.query(
-          'INSERT INTO readings (user_id, reading_date, time_slot, value)
-           VALUES ($1, $2, $3, $4)',
+          `INSERT INTO readings (user_id, reading_date, time_slot, value)
+           VALUES ($1, $2, $3, $4)`,
           [userId, date, slot, value]
         );
       }

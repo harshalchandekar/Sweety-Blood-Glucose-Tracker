@@ -1,6 +1,7 @@
 'use strict';
 
 const pool = require('../config/db');
+const env = require('../config/env');
 
 /**
  * GET /api/reports/daily
@@ -92,9 +93,9 @@ const getMTDReport = async (req, res) => {
         ARRAY_AGG(value ORDER BY value ASC) AS values
       FROM readings
       WHERE user_id = $1
-        AND reading_date BETWEEN $1 AND $2
+        AND reading_date BETWEEN $2 AND $3
       GROUP BY user_id`,
-      [firstOfMonth, endOfDay]
+      [req.user.id, firstOfMonth, endOfDay]
     );
 
     if (result.rowCount === 0) {
@@ -113,14 +114,12 @@ const getMTDReport = async (req, res) => {
       average,
       highest,
       lowest,
-        count,
-        values,
-      });
+      count,
+      values,
+    });
   } catch (err) {
-    catch (err) {
-      console.error(err);
-      res.status(500).json({ message: 'Internal server error' });
-    }
+    console.error(err);
+    res.status(500).json({ message: 'Internal server error' });
   }
 };
 
@@ -154,7 +153,7 @@ const getMonthlyReport = async (req, res) => {
       WHERE user_id = $1
         AND reading_date BETWEEN $2 AND $3
       GROUP BY user_id`,
-      [firstOfPrevMonth, lastOfPrevMonth]
+      [req.user.id, firstOfPrevMonth, lastOfPrevMonth]
     );
 
     if (result.rowCount === 0) {
@@ -178,11 +177,12 @@ const getMonthlyReport = async (req, res) => {
     });
   } catch (err) {
     console.error(err);
-    }  }
+    res.status(500).json({ message: 'Internal server error' });
+  }
 };
 
 module.exports = {
   getDailyReport,
   getMTDReport,
   getMonthlyReport,
-};n
+};

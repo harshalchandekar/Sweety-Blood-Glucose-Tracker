@@ -67,7 +67,7 @@ describe('Reports API', () => {
       const dates = [];
       for (let i = 0; i < 5; i++) {
         const d = new Date(today);
-        d.setDate(d.getDate() - i);
+        d.setDate(today.getDate() - i);
         if (d < new Date(today.slice(0, 10) + 'T00:00:00.000Z')) {
           dates.push(d.toISOString().split('T')[0]);
         }
@@ -93,7 +93,7 @@ describe('Reports API', () => {
     test('returns previous month report', async () => {
       const now = new Date();
       const year = now.getUTCFullYear();
-      const month = now.getUTCMonth() + 1;
+      const month = now.getUTCMonth() + 1; // 1-12
       const prevMonth = month === 1 ? 12 : month - 1;
       const prevYear = month === 1 ? year - 1 : year;
       // Create readings in previous month

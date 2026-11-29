@@ -128,7 +128,7 @@ describe('Readings API', () => {
       const today = new Date().toISOString().split('T')[0];
       const res = await request(app)
         .post('/api/readings')
-        .set('Authorization: Bearer ${token}')
+        .set('Authorization', `Bearer ${token}`)
         .send({ reading_date: today, time_slot: 'Morning', value: 150 });
       readingId = res.body.id;
     });
