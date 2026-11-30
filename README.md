@@ -170,16 +170,16 @@ Sweety Blood Glucose/
 
 | Method | Endpoint | Auth | Description |
 |--------|----------|------|-------------|
-| `POST` | `/api/auth/register` | – | Register (name, email, password) |
-| `POST` | `/api/auth/login` | – | Login, returns JWT |
-| `GET` | `/api/auth/me` | ✅ | Current user profile |
-| `GET` | `/api/readings` | ✅ | Paginated readings list |
-| `POST` | `/api/readings` | ✅ | Add reading (date, slot, value) |
-| `PUT` | `/api/readings/:id` | ✅ | Edit reading |
-| `DELETE` | `/api/readings/:id` | ✅ | Delete reading |
-| `GET` | `/api/reports/daily` | ✅ | Daily report (date query) |
-| `GET` | `/api/reports/mtd` | ✅ | Month-to-date report |
-| `GET` | `/api/reports/monthly` | ✅ | Previous month report |
+| `POST` | `/api/auth/register` | Public | Register (name, email, password) |
+| `POST` | `/api/auth/login` | Public | Login, returns JWT |
+| `GET` | `/api/auth/me` | ✅ Protected | Current user profile |
+| `GET` | `/api/readings` | ✅ Protected | Paginated readings list |
+| `POST` | `/api/readings` | ✅ Protected | Add reading (date, slot, value) |
+| `PUT` | `/api/readings/:id` | ✅ Protected | Edit reading |
+| `DELETE` | `/api/readings/:id` | ✅ Protected | Delete reading |
+| `GET` | `/api/reports/daily` | ✅ Protected | Daily report (date query) |
+| `GET` | `/api/reports/mtd` | ✅ Protected | Month-to-date report |
+| `GET` | `/api/reports/monthly` | ✅ Protected | Previous month report |
 
 ---
 
@@ -303,6 +303,37 @@ docker compose down
 | "relation users does not exist" | Run migration: `docker exec -it sweety-server node src/db/migrate.js` |
 | Port 3000 in use | Stop other services using port 3000, or change `PORT` in `.env` |
 | bcrypt build fails | Uses `bcryptjs` (pure JS) — no native compilation needed |
+
+---
+
+## Notes & Assumptions
+
+### Assumptions Made
+- **Date handling**: All dates are treated as calendar dates (DATE type in PostgreSQL) without timezone. The frontend sends the local date as YYYY-MM-DD, and the backend queries using UTC day boundaries.
+- **Time slots**: Fixed to exactly 4 slots as specified: Morning (fasting), After breakfast, After lunch, After dinner. No user-defined slots.
+- **Maximum readings**: Strictly 4 per day (one per slot). The UI prevents adding more, and the database enforces this via UNIQUE constraint.
+- **Glucose range**: 40-600 mg/dl as per medical standards for blood glucose monitoring.
+- **Authentication**: JWT with 7-day expiry, stateless, stored in localStorage on client.
+- **Demo data**: Seed creates readings for current month and previous month (6 days × 4 slots = 12 readings) to demonstrate all report types.
+- **Production**: Docker compose is configured for production with `NODE_ENV=production`. The seed script refuses to run in production unless `SEED_FORCE=1` is set.
+
+### What I'd Improve With More Time
+1. **Redis caching** for report results (invalidated on reading changes) as specified in bonus tasks
+2. **BullMQ background jobs** for daily reminders to users with <4 readings
+3. **Doctor role** with patient assignment and report viewing
+4. **E2E tests** with Playwright/Cypress for critical user flows
+5. **PDF/CSV export** for reports
+6. **Rate limiting** on auth endpoints
+7. **HTTPS/TLS termination** with reverse proxy (nginx/Traefik)
+8. **Structured logging** (pino/winston) with log aggregation
+9. **WebSocket support** for real-time chart updates
+10. **Accessibility improvements** (ARIA labels, keyboard navigation, screen reader testing)
+
+### Known Limitations
+- No password reset / email verification flow
+- No multi-factor authentication
+- Single-page app served from same origin as API (no separate CDN for static assets)
+- No audit logging for reading modifications
 
 ---
 
