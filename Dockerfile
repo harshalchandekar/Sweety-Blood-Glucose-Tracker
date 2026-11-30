@@ -5,11 +5,14 @@ WORKDIR /app
 COPY server/package*.json ./
 RUN npm ci --omit=dev
 
-COPY server/src ./src
+COPY server/ ./
+
+# Copy built client
+COPY client/dist ./public
 
 ENV NODE_ENV=production
 ENV PORT=3000
 
 EXPOSE 3000
 
-CMD ["node", "src/index.js"]
+CMD ["node", "index.js"]

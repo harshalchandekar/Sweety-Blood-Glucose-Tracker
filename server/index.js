@@ -1,13 +1,20 @@
 const express = require('express');
 const authRoutes = require('./src/routes/auth');
+const path = require('path');
 
 const app = express();
 
 app.use(express.json());
+app.use(express.static(path.join(__dirname, 'public')));
 
-app.use('/api/auth', authRoutes);
+
+app.use('/api/auth', require('./src/routes/auth'));
 app.use('/api/readings', require('./src/routes/readings'));
 app.use('/api/reports', require('./src/routes/reports'));
+
+app.get('*', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'index.html'));
+});
 
 app.use((err, req, res, next) => {
   console.error(err.stack);

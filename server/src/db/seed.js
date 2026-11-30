@@ -10,7 +10,7 @@ if (process.env.NODE_ENV === 'production') {
 }
 
 const pool = require('../config/db');
-const bcrypt = require('bcrypt');
+const bcrypt = require('bcryptjs');
 
 async function seed() {
   const client = await pool.connect();

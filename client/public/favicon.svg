@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#0d9488;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#06b6d4;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  <!-- Background circle -->
+  <circle cx="50" cy="50" r="48" fill="url(#grad)" opacity="0.15"/>
+  <!-- Heart monitor line -->
+  <path d="M20,50 Q30,50 35,35 Q40,20 45,50 Q50,80 55,50 Q60,20 65,50 Q70,80 75,50 Q80,50 85,50"
+        stroke="url(#grad)" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Heart icon -->
+  <path d="M50,70 C40,60 30,70 30,80 C30,88 38,94 50,98 C62,94 70,88 70,80 C70,70 60,60 50,70 Z"
+        fill="url(#grad)" opacity="0.9"/>
+  <!-- Pulse dot -->
+  <circle cx="50" cy="50" r="4" fill="#06b6d4"/>
+</svg>
