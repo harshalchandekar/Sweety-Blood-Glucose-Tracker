@@ -3,7 +3,7 @@
 const request = require('supertest');
 const app = require('../index');
 const pool = require('../src/config/db');
-const bcrypt = require('bcrypt');
+const bcrypt = require('bcryptjs');
 
 const TEST_EMAIL = `authtest+${Date.now()}@example.com`;
 const TEST_PASSWORD = 'password123';
